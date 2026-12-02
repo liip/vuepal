@@ -154,6 +154,27 @@ test.describe('admin toolbar submenus', () => {
     ).toBe(true)
   })
 
+  // A link without a submenu becomes the active one too. It closes the open
+  // submenu, but the submenus are still in use.
+  test('switch right away after a link without a submenu', async ({ page }) => {
+    const toolbar = await openStructure(page)
+    const withoutSubmenu = await center(
+      toolbar.getByRole('link', { name: LINK_WITHOUT_SUBMENU, exact: true }),
+    )
+    await page.mouse.move(withoutSubmenu.x, withoutSubmenu.y, { steps: 5 })
+    await expect(toolbar.locator('li ul')).toHaveCount(0)
+
+    const link = await center(
+      toolbar.getByRole('link', { name: 'Structure', exact: true }),
+    )
+    await page.mouse.move(link.x, link.y, { steps: 5 })
+    expect(
+      await toolbar
+        .getByRole('link', { name: 'Content types', exact: true })
+        .isVisible(),
+    ).toBe(true)
+  })
+
   test('open the submenus of a submenu right away', async ({ page }) => {
     const toolbar = await openStructure(page)
     const link = await center(

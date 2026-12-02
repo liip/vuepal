@@ -189,8 +189,10 @@ function getOpenDelay(options: {
   topLevel: boolean
   /** The open submenu of another link in the same list. */
   openSubmenu: DOMRect | null
+  /** Whether another link in the same list is active. */
+  otherActive: boolean
 }): number {
-  const { to, from, restFrom, topLevel, openSubmenu } = options
+  const { to, from, restFrom, topLevel, openSubmenu, otherActive } = options
   const d =
     from && distance(from, to) >= MIN_DISTANCE
       ? { x: to.x - from.x, y: to.y - from.y }
@@ -202,9 +204,10 @@ function getOpenDelay(options: {
     return HEADING_STOP_DELAY
   }
 
-  // The submenus are in use: the list is a submenu itself, or a link in the
-  // top-level bar has its submenu open.
-  if (!topLevel || openSubmenu) {
+  // The submenus are in use: the list is a submenu itself, or another link of
+  // the top-level bar is active. That link has its submenu open, or it has no
+  // submenu and closed the one that was open on the way.
+  if (!topLevel || otherActive) {
     return 0
   }
 
@@ -229,6 +232,11 @@ export type HoverIntentOptions = {
   isActive: () => boolean
   /** The open submenu of another link in the same list. */
   getOpenSubmenu: () => Element | null
+  /**
+   * Whether another link in the same list is active, also one without a
+   * submenu.
+   */
+  isOtherActive: () => boolean
   /** Makes the link the active one of its list. */
   onIntent: () => void
 }
@@ -247,7 +255,7 @@ export type HoverIntent = {
  *
  * Opens right away when:
  * - a submenu is in use: the link is in a submenu, or another link of the
- *   top-level bar has its submenu open,
+ *   top-level bar is active, with its submenu open or without a submenu,
  * - the pointer moves up into the top-level bar, or down onto it,
  * - the pointer rests (the check of Drupal's admin_toolbar).
  *
@@ -281,6 +289,7 @@ export function createHoverIntent(options: HoverIntentOptions): HoverIntent {
       restFrom: history?.positionAt(e.timeStamp - REST_WINDOW) ?? null,
       topLevel: options.isTopLevel(),
       openSubmenu: options.getOpenSubmenu()?.getBoundingClientRect() ?? null,
+      otherActive: options.isOtherActive(),
     })
     if (delay === 0) {
       options.onIntent()

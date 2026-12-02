@@ -8,6 +8,7 @@
       class="vuepal-admin-toolbar-link"
       :class="{
         'vp-is-first': level === 0,
+        'vp-is-active': active,
         'vp-is-open': active && hasSubtree,
       }"
       :href="link.url?.path || ''"
@@ -110,6 +111,10 @@ const hoverIntent = createHoverIntent({
   // Only the active link of a list renders its submenu.
   getOpenSubmenu: () =>
     item.value?.parentElement?.querySelector(':scope > li > ul') ?? null,
+  // A link without a submenu becomes the active one too, which closes the
+  // submenu of the previous one.
+  isOtherActive: () =>
+    !!item.value?.parentElement?.querySelector(':scope > li > .vp-is-active'),
   onIntent: () => emit('open'),
 })
 
