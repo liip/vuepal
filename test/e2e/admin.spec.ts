@@ -79,6 +79,11 @@ test.describe('logged in', () => {
   })
 })
 
+/**
+ * A link of the top-level bar that has no submenu, added by content.php.
+ */
+const LINK_WITHOUT_SUBMENU = 'Über uns'
+
 // The rules are documented in src/runtime/helpers/hoverIntent.ts. The pointer
 // only moves when the test moves it. "Right away" is checked once with
 // isVisible(), which doesn't wait: a delayed submenu is at least 100ms late.
@@ -242,8 +247,9 @@ test.describe('admin toolbar styles', () => {
   }
 
   /**
-   * The styles of the toolbar at rest, with the submenu of "Structure" open,
-   * and with the submenu of "Content types" open.
+   * The styles of the toolbar at rest, with the pointer on a link without a
+   * submenu, with the submenu of "Structure" open, and with the submenu of
+   * "Content types" open.
    *
    * @param bar - The list of the top-level links.
    */
@@ -264,6 +270,11 @@ test.describe('admin toolbar styles', () => {
     const contentTypes = item(structure.locator(':scope > ul'), 'Content types')
 
     const atRest = await getLinkStyles(links)
+    // Highlighted on hover, although there is no submenu to open.
+    await item(page.locator(bar), LINK_WITHOUT_SUBMENU)
+      .locator(':scope > a')
+      .hover()
+    const withoutSubmenuHovered = await getLinkStyles(links)
     await structure.locator(':scope > a').hover()
     await expect(contentTypes).toBeVisible()
     const structureOpen = {
@@ -278,7 +289,7 @@ test.describe('admin toolbar styles', () => {
         contentTypes.locator(':scope > ul > li > a'),
       ),
     }
-    return { atRest, structureOpen, contentTypesOpen }
+    return { atRest, withoutSubmenuHovered, structureOpen, contentTypesOpen }
   }
 
   test('are the same as in Drupal', async ({ page }) => {

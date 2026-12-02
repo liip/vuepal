@@ -118,7 +118,12 @@
     padding: 20px 1.25em 20px 3.25em;
     white-space: nowrap;
 
-    /* Highlighted when the submenu is open, not on hover. */
+    /*
+     * Highlighted on hover, like in Gin, and while the submenu is open. A link
+     * without a submenu never opens, and the submenu of one with a submenu
+     * doesn't always open right away (see hoverIntent.ts).
+     */
+    &:hover,
     &.vp-is-open {
       color: #0444c4;
       background: rgba(5, 80, 230, 0.1);
@@ -153,8 +158,9 @@
     padding-left: 2.875em;
     text-indent: -999em;
 
-    /* Keeps the color of the environment while its submenu is open. */
+    /* Keeps the color of the environment on hover and while it's open. */
     &,
+    &:hover,
     &.vp-is-open {
       .vuepal-admin-toolbar-icon {
         top: -1px;
