@@ -157,4 +157,16 @@ MenuLinkContent::create([
   'parent' => 'system.admin_structure',
 ])->save();
 
+// A link of the top-level bar without a submenu. With admin_toolbar_tools,
+// every other top-level link has one, but in a project, Extend for example
+// can have none. Not a link to the front page: the toolbar shows that as the
+// Drupal logo.
+MenuLinkContent::create([
+  'title' => 'Über uns',
+  'link' => ['uri' => 'internal:/node/1'],
+  'menu_name' => 'admin',
+  'parent' => 'system.admin',
+  'weight' => 6,
+])->save();
+
 echo "Created the vuepal test content.\n";
