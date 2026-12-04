@@ -1,5 +1,18 @@
 # Changelog
 
+## v3.2.1
+
+[compare changes](https://github.com/liip/vuepal/compare/v3.2.0...v3.2.1)
+
+### 🩹 Fixes
+
+- Highlight the top-level links of the admin toolbar on hover ([f18c995](https://github.com/liip/vuepal/commit/f18c995))
+- Switch admin toolbar submenus right away after a link without a submenu ([e4f5310](https://github.com/liip/vuepal/commit/e4f5310))
+
+### ❤️ Contributors
+
+- Milan Bombsch <milan.bombsch@liip.ch>
+
 ## v3.2.0
 
 [compare changes](https://github.com/liip/vuepal/compare/v3.1.0...v3.2.0)
