@@ -3,6 +3,11 @@ import {
   pathPrefix,
 } from 'nuxt-language-negotiation/negotiators'
 
+// The URL of the ddev site: https://vuepal.ddev.site, or another one when a
+// worktree has its own ddev project (see README.md). ddev sets it in the web
+// container, where Nuxt runs.
+const siteUrl = process.env.DDEV_PRIMARY_URL || 'https://vuepal.ddev.site'
+
 export default defineNuxtConfig({
   devtools: {
     enabled: true,
@@ -105,17 +110,17 @@ export default defineNuxtConfig({
     },
     trustedOrigins: {
       enabled: true,
-      // http://vuepal.ddev.site is not trusted, the E2E tests use it to check
-      // the redirect.
-      origins: ['https://vuepal.ddev.site'],
-      redirectUrl: 'https://vuepal.ddev.site',
+      // The site on http:// is not trusted, the E2E tests use it to check the
+      // redirect.
+      origins: [siteUrl],
+      redirectUrl: siteUrl,
     },
   },
 
   vite: {
     server: {
       // The dev server runs behind ddev's nginx.
-      allowedHosts: ['vuepal.ddev.site'],
+      allowedHosts: [new URL(siteUrl).hostname],
     },
   },
 

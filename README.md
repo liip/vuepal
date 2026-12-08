@@ -338,11 +338,30 @@ ddev exec VUEPAL_DOWNLOAD_SCHEMA=1 npx nuxi prepare playground
 npx prettier --write schema.graphql
 ```
 
+### Git worktrees
+
+A worktree can run its own ddev project next to the main checkout. Give the
+project another name in `.ddev/config.local.yaml`, which git ignores, and
+install it:
+
+```bash
+printf 'name: vuepal-%s\n' "$(basename "$PWD")" > .ddev/config.local.yaml
+ddev start
+ddev setup
+```
+
+The site then runs at `https://vuepal-<worktree>.ddev.site`. The playground, the
+Drupal settings and the E2E tests get the URL from ddev. Git does not work
+inside the worktree's web container: the repository's `.git` directory is not
+mounted there. `ddev delete --omit-snapshot` removes the project and its
+database.
+
 ### E2E tests
 
 The [Playwright](https://playwright.dev) tests in `test/e2e` run on the host
-against `https://vuepal.ddev.site`. Every test runs twice: rendered on the
-server (`ssr` project) and as an SPA (`spa` project).
+against the ddev site, whose URL they get from `ddev describe` (set `BASE_URL`
+to skip that). Every test runs twice: rendered on the server (`ssr` project) and
+as an SPA (`spa` project).
 
 ```bash
 npx playwright install chromium   # Once.

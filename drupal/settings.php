@@ -26,14 +26,20 @@ $settings['hash_salt'] = 'vuepal-test-site';
 $settings['config_sync_directory'] = 'sites/default/files/sync';
 $settings['skip_permissions_hardening'] = TRUE;
 $settings['trusted_host_patterns'] = [
-  '^vuepal\.ddev\.site$',
   '^localhost$',
   '^127\.0\.0\.1$',
 ];
+// The hostnames of the ddev project: vuepal.ddev.site, or another one when a
+// worktree has its own ddev project (see README.md).
+foreach (explode(',', getenv('DDEV_HOSTNAME') ?: '') as $hostname) {
+  if ($hostname) {
+    $settings['trusted_host_patterns'][] = '^' . preg_quote($hostname) . '$';
+  }
+}
 
 // The Nuxt server calls Drupal on http://localhost and forwards the
 // X-Forwarded-* headers of the browser request. Trusting them makes Drupal see
-// https://vuepal.ddev.site, so the session cookie name matches the one the
+// the URL of the ddev site, so the session cookie name matches the one the
 // browser got.
 $settings['reverse_proxy'] = TRUE;
 $settings['reverse_proxy_addresses'] = ['127.0.0.1', '::1'];

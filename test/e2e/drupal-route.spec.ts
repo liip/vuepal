@@ -144,7 +144,10 @@ test.describe('vuepal:drupal-route hook', () => {
 })
 
 test.describe('metatags', () => {
-  test('sets title, description and canonical URL', async ({ page }) => {
+  test('sets title, description and canonical URL', async ({
+    page,
+    baseURL,
+  }) => {
     await goto(page, '/de/ueber-uns')
     await expect(page).toHaveTitle('Über uns | vuepal')
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -153,18 +156,18 @@ test.describe('metatags', () => {
     )
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://vuepal.ddev.site/de/ueber-uns',
+      `${baseURL}/de/ueber-uns`,
     )
   })
 
-  test('adds the schema.org JSON-LD', async ({ page }) => {
+  test('adds the schema.org JSON-LD', async ({ page, baseURL }) => {
     await goto(page, '/de/ueber-uns')
     const json = await page
       .locator('script[type="application/ld+json"]')
       .textContent()
     expect(JSON.parse(json || '{}')['@graph'][0]).toMatchObject({
       '@type': 'WebPage',
-      '@id': 'https://vuepal.ddev.site/de/ueber-uns',
+      '@id': `${baseURL}/de/ueber-uns`,
     })
   })
 
@@ -199,14 +202,14 @@ test.describe('metatags', () => {
     )
   })
 
-  test('updates after switching the language', async ({ page }) => {
+  test('updates after switching the language', async ({ page, baseURL }) => {
     await goto(page, '/de/artikel/erster-artikel')
     await page.locator('.language-switch [hreflang="en"]').click()
     await expect(page.locator('.node-article h1')).toHaveText('First article')
     await expect(page).toHaveTitle('First article | vuepal')
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://vuepal.ddev.site/en/articles/first-article',
+      `${baseURL}/en/articles/first-article`,
     )
   })
 })
