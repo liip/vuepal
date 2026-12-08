@@ -85,7 +85,6 @@ import {
   onMounted,
   onBeforeUnmount,
   provide,
-  useHead,
   watch,
 } from '#imports'
 import { createAdapter } from '#vuepal-build/adapter'
@@ -102,23 +101,6 @@ const language = adapter.getCurrentLanguage()
 
 const pointerHistory = createPointerHistory()
 provide(POINTER_HISTORY, pointerHistory)
-
-// The font of Gin. Like the icons, it's loaded from the Gin theme in Drupal.
-// In output.css, Vite would warn in every build that it can't resolve the URL.
-useHead({
-  style: [
-    {
-      key: 'vuepal-admin-toolbar-font',
-      textContent: `@font-face {
-  font-family: 'Ginter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('/themes/contrib/gin/dist/media/font/inter.woff2') format('woff2');
-}`,
-    },
-  ],
-})
 
 const active = ref(-1)
 const root = ref<HTMLDivElement | null>(null)
