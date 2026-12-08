@@ -41,6 +41,13 @@ Drupal and Nuxt share one host, `https://vuepal.ddev.site`. Nuxt runs inside the
 ddev web container, so run Node commands there (`ddev npm run …`,
 `ddev exec …`). Playwright runs on the host.
 
+A git worktree can run its own ddev project, named in its gitignored
+`.ddev/config.local.yaml` and reachable at `https://vuepal-<worktree>.ddev.site`
+(README.md, "Git worktrees"). So don't hardcode the hostname: the playground
+config reads `DDEV_PRIMARY_URL`, `drupal/settings.php` reads `DDEV_HOSTNAME`,
+`playwright.config.ts` asks `ddev describe`, and specs use the `baseURL`
+fixture.
+
 ```bash
 ddev setup                 # Reinstalls Drupal from scratch, installs node modules, runs styles:build and dev:prepare
 ddev frontend              # Dev server (keep it running)
@@ -63,7 +70,8 @@ npx playwright test test/e2e/redirect.spec.ts --project=ssr -g "redirects"   # A
   server with its graphql_core_schema extensions, entity types and fields.
   `drupal/content.php` creates the content the tests rely on: nodes, aliases,
   translations and redirects. Both are applied by `ddev setup`, so rerun it
-  after changing either.
+  after changing either. `drupal/settings.php` is copied into `web/` by the
+  scaffold plugin: run `ddev composer drupal:scaffold` after changing it.
 - `.ddev/nginx_full/nginx-site.conf` uses a regex to send Drupal's paths
   (GraphQL, user, admin, node forms, `sites/`, `core/`, …) to PHP. Everything
   else goes to Nuxt on port 3000. If the playground needs a new Drupal path,

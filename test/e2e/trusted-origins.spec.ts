@@ -1,9 +1,13 @@
 import { test, expect } from '@playwright/test'
 import { isBuild } from './helpers'
 
-// Only https://vuepal.ddev.site is a trusted origin of the playground, so the
-// same site on http:// is not.
-const UNTRUSTED_URL = 'http://vuepal.ddev.site/de/ueber-uns'
+// Only the site on https:// is a trusted origin of the playground, so the same
+// site on http:// is not.
+function getUntrustedUrl(baseURL: string | undefined): string {
+  const url = new URL('/de/ueber-uns', baseURL)
+  url.protocol = 'http:'
+  return url.href
+}
 
 test.describe('trustedOrigins', () => {
   test('a trusted origin shows the page', async ({ page }) => {
@@ -14,9 +18,12 @@ test.describe('trustedOrigins', () => {
     await expect(page.locator('.node-page h1')).toHaveText('Über uns')
   })
 
-  test('an untrusted origin shows an error in dev mode', async ({ page }) => {
+  test('an untrusted origin shows an error in dev mode', async ({
+    page,
+    baseURL,
+  }) => {
     test.skip(isBuild, 'The production build redirects instead.')
-    await page.goto(UNTRUSTED_URL)
+    await page.goto(getUntrustedUrl(baseURL))
     await expect(page.locator('.origin-error-message')).toBeVisible({
       timeout: 5000,
     })
@@ -24,11 +31,13 @@ test.describe('trustedOrigins', () => {
 
   test('an untrusted origin redirects in the production build', async ({
     page,
+    baseURL,
   }) => {
     test.skip(!isBuild, 'Only the production build redirects.')
-    await page.goto(UNTRUSTED_URL)
-    await expect(page).toHaveURL(/^https:\/\/vuepal\.ddev\.site\//, {
-      timeout: 5000,
-    })
+    await page.goto(getUntrustedUrl(baseURL))
+    await expect(page).toHaveURL(
+      (url) => url.origin === new URL('/', baseURL).origin,
+      { timeout: 5000 },
+    )
   })
 })
