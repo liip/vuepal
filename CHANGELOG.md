@@ -1,5 +1,21 @@
 # Changelog
 
+## v3.2.2
+
+[compare changes](https://github.com/liip/vuepal/compare/v3.2.1...v3.2.2)
+
+### 🩹 Fixes
+
+- Load the admin toolbar font from the stylesheet, for a strict CSP ([9eea9977](https://github.com/liip/vuepal/commit/9eea9977))
+
+### 🏡 Chore
+
+- Support a ddev project per git worktree ([aa91ecaf](https://github.com/liip/vuepal/commit/aa91ecaf))
+
+### ❤️ Contributors
+
+- Jan Hug <me@dulnan.net>
+
 ## v3.2.1
 
 [compare changes](https://github.com/liip/vuepal/compare/v3.2.0...v3.2.1)
