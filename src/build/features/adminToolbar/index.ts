@@ -1,4 +1,10 @@
+import { extendViteConfig } from '@nuxt/kit'
 import { defineVuepalFeature } from '../defineFeature'
+
+/**
+ * The font of Gin, loaded with @font-face in css/index.css.
+ */
+const GIN_FONT_URL = '/themes/contrib/gin/dist/media/font/inter.woff2'
 
 export default defineVuepalFeature<{
   /**
@@ -74,6 +80,20 @@ declare module '#vuepal-build/admin-config' {
 `
       },
     )
+
+    // Vite can't resolve the URL of the font at build time, because the file is
+    // served by Drupal, and warns about it in every build. It doesn't warn
+    // for URLs that are external.
+    extendViteConfig((config) => {
+      config.build ??= {}
+      config.build.rollupOptions ??= {}
+      const external = config.build.rollupOptions.external
+      config.build.rollupOptions.external =
+        typeof external === 'function'
+          ? (source, importer, isResolved) =>
+              source === GIN_FONT_URL || external(source, importer, isResolved)
+          : [...(external ? [external].flat() : []), GIN_FONT_URL]
+    })
 
     helper.addComponent('VuepalAdminToolbar')
     helper.addGraphqlFile('query.adminToolbar.graphql')

@@ -5,6 +5,19 @@
 @tailwind utilities;
 
 /*
+ * The font of Gin. Like the icons, it's loaded from the Gin theme in Drupal.
+ * The adminToolbar feature marks the URL as external, so that Vite doesn't
+ * warn in every build that it can't resolve it.
+ */
+@font-face {
+  font-family: 'Ginter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/themes/contrib/gin/dist/media/font/inter.woff2') format('woff2');
+}
+
+/*
  * The admin toolbar looks like the horizontal toolbar of Gin 5 with
  * admin_toolbar, so that it doesn't change when switching between the
  * frontend and Drupal. The values are from Gin's
