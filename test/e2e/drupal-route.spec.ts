@@ -79,6 +79,59 @@ test.describe('useDrupalRouteQuery()', () => {
     await expect(page.getByText('Page not found').first()).toBeVisible()
   })
 
+  // Leaving a page before its route query has loaded unmounts the page, and
+  // useAsyncData cancels the query. That is no answer from Drupal: the page
+  // the visitor went to must not show a 404.
+  test.describe('leaving a page before its route query has loaded', () => {
+    for (const { composable, link, query } of [
+      {
+        composable: 'useDrupalRouteQuery()',
+        link: 'Artikel',
+        query: /\/query\/route\w+\?.*erster-artikel/,
+      },
+      {
+        composable: 'useDrupalRoute() and its own query',
+        link: 'Contact',
+        query: /\/query\/route\?.*kontakt/,
+      },
+    ]) {
+      test(`shows the next page with ${composable}`, async ({ page }) => {
+        await goto(page, '/de/ueber-uns')
+        // The query never gets an answer.
+        await page.route(query, () => {})
+
+        const navbar = page.locator('.navbar')
+        await Promise.all([
+          page.waitForRequest(query),
+          navbar.getByRole('link', { name: link }).click(),
+        ])
+        await navbar.getByRole('link', { name: 'Team' }).click()
+        await expect(page.locator('.node-page h1')).toHaveText('Team')
+      })
+    }
+
+    // Before the first page has loaded, NuxtPage replaces the pending page in
+    // the same Suspense instead of a new one, and Vue never marks the dropped
+    // page as unmounted.
+    test('shows the next page when the first page of an SPA is left', async ({
+      page,
+    }, testInfo) => {
+      test.skip(!isSpa(testInfo), 'A server-rendered first page has loaded')
+      const query = /\/query\/route\w+\?.*erster-artikel/
+      await page.route(query, () => {})
+
+      await Promise.all([
+        page.waitForRequest(query),
+        page.goto('/de/artikel/erster-artikel', { waitUntil: 'commit' }),
+      ])
+      await page.evaluate(() =>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (window as any).useNuxtApp().$router.push('/de/ueber-uns/team'),
+      )
+      await expect(page.locator('.node-page h1')).toHaveText('Team')
+    })
+  })
+
   // A 5xx of the route query is kept: a project whose onServerError answers
   // 503 while Drupal is unavailable can show a maintenance page. Any other
   // status is a 500, so that a page that exists never shows as not found.
@@ -140,6 +193,32 @@ test.describe('vuepal:drupal-route hook', () => {
     const hook = page.locator('.route-hook')
     await expect(hook).not.toHaveAttribute('data-query-name')
     await expect(hook).not.toHaveAttribute('data-entity-type')
+  })
+
+  // The search page passes noError, so its missing entity throws no 404 that
+  // would hide a call of the hook.
+  test('is not called for a page left before its route query has loaded', async ({
+    page,
+  }) => {
+    await goto(page, '/de/ueber-uns')
+    const query = /\/query\/route\w+\?.*suche/
+    // The query never gets an answer.
+    await page.route(query, () => {})
+
+    const navbar = page.locator('.navbar')
+    await Promise.all([
+      page.waitForRequest(query),
+      navbar.getByRole('link', { name: 'Search' }).click(),
+    ])
+    await navbar.getByRole('link', { name: 'Team' }).click()
+    await expect(page.locator('.node-page h1')).toHaveText('Team')
+
+    const paths = await page.evaluate(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      () => (window as any).useNuxtApp().$routeHookPaths,
+    )
+    expect(paths).toContain('/de/ueber-uns/team')
+    expect(paths).not.toContain('/de/suche')
   })
 })
 

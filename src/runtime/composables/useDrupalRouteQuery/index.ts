@@ -38,6 +38,9 @@ type UseDrupalRouteQueryOptions = {
  *   fragments of the route query covers the entity's type.
  *
  * You can prevent throwing any errors by passing `{ noError: true }` as the second argument.
+ *
+ * When the page is left before the query has returned, the composable throws
+ * no error, calls no hook and returns an undefined entity.
  */
 export async function useDrupalRouteQuery<
   T extends ValidRouteQueryName,
@@ -77,6 +80,11 @@ export async function useDrupalRouteQuery<
   })
 
   const { data, error } = await asyncData
+
+  // The page was left before the query returned.
+  if (setup.isDisposed()) {
+    return setup.ctx
+  }
 
   // Throw an error when there was an error with the query, so that we
   // dont' serve a 404 for a page that would exist, but can not be loaded.

@@ -12,13 +12,15 @@ export type RouteHookState = {
 }
 
 /**
- * Stores the data of the vuepal:drupal-route hook that PageHeader renders.
+ * Stores the data of the vuepal:drupal-route hook that PageHeader renders, and
+ * the path of every hook call for the E2E tests.
  */
 export default defineNuxtPlugin({
   name: 'playground:drupal-route',
   setup(nuxtApp) {
     const messages = useState<DrupalMessage[]>('drupalMessages', () => [])
     const routeHook = useState<RouteHookState>('routeHook', () => ({}))
+    const routeHookPaths: string[] = []
 
     nuxtApp.hook('vuepal:drupal-route', (payload) => {
       // From the routeGlobal fragment.
@@ -27,6 +29,9 @@ export default defineNuxtPlugin({
         queryName: payload.queryName,
         entityType: payload.entity?.__typename,
       }
+      routeHookPaths.push(payload.path)
     })
+
+    return { provide: { routeHookPaths } }
   },
 })
