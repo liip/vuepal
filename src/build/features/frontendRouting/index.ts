@@ -1,5 +1,5 @@
 import { addTemplate, extendPages } from '@nuxt/kit'
-import { relative } from 'pathe'
+import { relative, resolve } from 'pathe'
 import type { NuxtPage } from '@nuxt/schema'
 import { defineVuepalFeature } from '../defineFeature'
 import { logger } from '../../helpers'
@@ -88,10 +88,10 @@ export default defineVuepalFeature<{
   description: '',
   setup(helper, options) {
     helper.addTemplate('page-meta', null, () => {
+      // appDir is dist/app of the Nuxt that runs, wherever it is installed.
       const relativePath = relative(
         helper.paths.moduleBuildDir,
-        helper.nuxt.options.workspaceDir +
-          '/node_modules/nuxt/dist/pages/runtime/composables',
+        resolve(helper.nuxt.options.appDir, '../pages/runtime/composables'),
       )
 
       return `
