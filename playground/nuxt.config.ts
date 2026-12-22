@@ -124,6 +124,11 @@ export default defineNuxtConfig({
     },
   },
 
+  // Nuxt sets workspaceDir to the Git or workspace root. In the starterkit,
+  // whose app is in a subfolder, its node_modules then has no nuxt.
+  // type-tests/pageMeta.ts relies on the same setup here.
+  workspaceDir: '.',
+
   compatibilityDate: '2026-03-15',
 
   future: {
