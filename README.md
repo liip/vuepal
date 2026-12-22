@@ -179,6 +179,23 @@ const { entity, redirect } = await useDrupalRouteQuery('nodePage')
 </script>
 ```
 
+#### Leaving a page before it has loaded
+
+When the visitor leaves a page before its route query has returned, Nuxt cancels
+the query, and the composable returns without an error, a redirect or the hook,
+with an undefined `entity`, also without `noError`. The code after the `await`
+still runs for the page that was left. It must not throw on the missing entity,
+because Nuxt would show that error on the next page. Route guards such as
+`onBeforeRouteLeave()` must be registered before the `await`: registered after
+it, they are never removed. Call data composables such as `useAsyncData()`
+before the `await` too, or in one `Promise.all()` with the route query: called
+after it, they still fetch for the page that was left and are never cleaned up,
+so a later page with the same key can get their old data. This also applies to
+`useDrupalRoute()` in `<script setup>`. A composable that calls
+`useDrupalRoute()` after its own `await` runs outside the component, so there
+the 404 of the page that was left still shows on the next page: call
+`useDrupalRoute()` in the page's `<script setup>` instead.
+
 ## Admin Toolbar
 
 ```ts [nuxt.config.ts]

@@ -2,6 +2,7 @@
  * Type-level tests for the route query types and the vuepal:drupal-route hook.
  */
 import type { RuntimeNuxtHooks } from '#app'
+import type { ComputedRef, useDrupalRoute } from '#imports'
 import type { DrupalRouteQueries } from '#vuepal-build/route-queries'
 import type {
   Entity,
@@ -59,3 +60,10 @@ expectType<
 >()
 const _messages: UseDrupalRouteFragment['messengerMessages'] = []
 void _messages
+
+// useDrupalRoute() returns no entity after a redirect or when the page was left
+// before its query returned, also without noError.
+type RouteContext = Awaited<ReturnType<typeof useDrupalRoute<NodePageFragment>>>
+expectType<
+  IsExact<RouteContext['entity'], ComputedRef<NodePageFragment | undefined>>
+>()

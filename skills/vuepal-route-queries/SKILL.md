@@ -35,6 +35,7 @@ query accepts are in `entityTypes` of `.nuxt/vuepal-build/route-queries.js`
 | A redirect, or access denied (with the redirect module)     | Redirect, `entity` undefined |
 | A Drupal route without an entity (e.g. a view), or no route | 404                          |
 | A GraphQL or network error                                  | 500                          |
+| Nothing yet: the visitor left the page (browser)            | No error, `entity` undefined |
 
 With `noError: true`, the page renders with `entity` undefined instead of the
 404 and 500.
@@ -58,9 +59,10 @@ With `noError: true`, the page renders with `entity` undefined instead of the
    frontend-routed page (`drupalFrontendRoute: true`) that no node is assigned
    to. The template handles the undefined `entity`.
 4. **Render the redirect state.** On a redirect, `entity` is undefined, also
-   without `noError`. The server sends an HTTP redirect; in the browser the
-   redirect is asynchronous and the page renders meanwhile, or stays when the
-   target is a download. Show a message with a link to `redirect`.
+   without `noError`, as for a page that was left (rule 10). The server sends an
+   HTTP redirect; in the browser the redirect is asynchronous and the page
+   renders meanwhile, or stays when the target is a download. Show a message
+   with a link to `redirect`.
 5. **Narrow the entity by `__typename` or by a field**:
    `entity.value?.__typename === 'NodePage'`, `'lead' in entity.value`. Every
    entity has a `__typename`, also when its fragment doesn't select it. A cast
@@ -68,9 +70,9 @@ With `noError: true`, the page renders with `entity` undefined instead of the
 6. **Put logic that every route needs in a `vuepal:drupal-route` hook**, in a
    plugin, with the typed payload: `queryName` and `entity` (narrow by either),
    `routeQuery` (the whole response), `drupalRoute` and `metatags`. The hook
-   runs when the route renders, so not on a redirect or an error. A page that
-   calls `useDrupalRoute()` with its own query passes no `queryName` and no
-   `entity`.
+   runs when the route renders, so not on a redirect, an error or a page that
+   was left. A page that calls `useDrupalRoute()` with its own query passes no
+   `queryName` and no `entity`.
 7. **Load fields that every page needs with `drupalRoute.queryFragments`**:
    fragments on `Query`, e.g. one that selects `messengerMessages`, read in the
    hook from `routeQuery`. Route queries declare only `$path`; data that needs
@@ -86,7 +88,18 @@ With `noError: true`, the page renders with `entity` undefined instead of the
    `experimental.asyncContext`, and in the browser the previous page's metatags
    stay after navigation. A composable calls every composable before its first
    `await`.
-10. **Keep vuepal's document names free:** the fragments `useDrupalRoute`,
+10. **Write the code after the route query's `await` for a page that was left.**
+    When the visitor leaves the page in the browser before its query returned,
+    the composable returns without an error or the hook, with `entity`
+    undefined, also without `noError`, and the rest of `<script setup>` still
+    runs. It must not throw: Nuxt would show the error on the next page.
+    Register route guards such as `onBeforeRouteLeave()` before the `await`, and
+    call data composables such as `useAsyncGraphqlQuery()` before it or in one
+    `Promise.all()` with the route query: after it, they are never cleaned up. A
+    composable that calls `useDrupalRoute()` after its own `await` runs outside
+    the component (rule 9), so there the left page still throws its 404 on the
+    next page.
+11. **Keep vuepal's document names free:** the fragments `useDrupalRoute`,
     `metatag`, `schemaMetatag`, `breadcrumb`, `languageSwitchLink`,
     `adminMenuLink` and `localTask`, the queries `adminToolbar` and
     `localTasks`, and `route<Name>` for every route query. A project document
@@ -99,7 +112,7 @@ With `noError: true`, the page renders with `entity` undefined instead of the
 
 ## Check it
 
-Check that no GraphQL document name is defined twice (rule 10). The build
+Check that no GraphQL document name is defined twice (rule 11). The build
 doesn't report it: GraphQL validates each operation on its own. After
 `nuxi prepare`, compare the names in the project's `.graphql` files with those
 in the files that modules add (listed in

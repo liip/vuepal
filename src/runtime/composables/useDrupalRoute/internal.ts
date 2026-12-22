@@ -12,6 +12,8 @@ import {
   createError,
   watch,
   useRoute,
+  getCurrentInstance,
+  getCurrentScope,
   type ComputedRef,
   type Ref,
 } from '#imports'
@@ -81,6 +83,12 @@ export type DrupalRouteSetup<T> = {
   query: ComputedRef<UseDrupalRouteFragment | undefined | null>
   hookPayload: ComputedRef<DrupalRouteHookPayload>
   ctx: UseDrupalRoute<T | undefined>
+
+  /**
+   * Whether the calling component has unmounted (client only). Its cancelled
+   * query is no answer from Drupal, so it must not throw a 404.
+   */
+  isDisposed: () => boolean
 }
 
 type HandleOptions = {
@@ -108,6 +116,12 @@ export function setupDrupalRoute<T extends object = object>(
   routeQuery?: DrupalRouteQuery,
 ): DrupalRouteSetup<T> {
   const app = useNuxtApp()
+
+  // Vue stops the scope of a component when it unmounts, before useAsyncData
+  // cancels the component's queries. Vue does not always set isUnmounted: not
+  // for a pending page that NuxtPage replaces before its first page resolved.
+  // Only a component's scope counts, not that of a plugin or a middleware.
+  const scope = getCurrentInstance() ? getCurrentScope() : undefined
 
   const query = computed<UseDrupalRouteFragment | undefined | null>(() => {
     if (!queryInput) {
@@ -204,6 +218,7 @@ export function setupDrupalRoute<T extends object = object>(
       metatags,
       redirect,
     },
+    isDisposed: () => import.meta.client && !!scope && !scope.active,
   }
 }
 
@@ -218,6 +233,11 @@ export async function handleDrupalRoute<T>(
   options: HandleOptions,
 ): Promise<UseDrupalRoute<T | undefined>> {
   const { app, query, hookPayload, ctx } = setup
+
+  // The page is gone: no redirect, no 404 and no hook for it.
+  if (setup.isDisposed()) {
+    return ctx
+  }
 
   // Redirects are only handled once.
   if (query.value?.route && 'redirect' in query.value.route) {
