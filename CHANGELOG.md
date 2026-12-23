@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.3.0
+
+[compare changes](https://github.com/liip/vuepal/compare/v3.2.2...v3.3.0)
+
+### 🩹 Fixes
+
+- No 404 when a page is left before its route query has loaded ([ace99d50](https://github.com/liip/vuepal/commit/ace99d50))
+- Type the entity of useDrupalRoute() as possibly undefined ([0df58360](https://github.com/liip/vuepal/commit/0df58360))
+- Type drupalFrontendRoute when node_modules is not in the workspace root ([af1507db](https://github.com/liip/vuepal/commit/af1507db))
+- No sideways scrolling when the admin toolbar is collapsed ([9cc763b0](https://github.com/liip/vuepal/commit/9cc763b0))
+
+### ❤️ Contributors
+
+- Jan Hug <jan.hug@liip.ch>
+
 ## v3.2.2
 
 [compare changes](https://github.com/liip/vuepal/compare/v3.2.1...v3.2.2)

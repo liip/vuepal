@@ -1,6 +1,6 @@
 {
   "name": "vuepal",
-  "version": "3.2.2",
+  "version": "3.3.0",
   "packageManager": "npm@11.12.1",
   "description": "Nuxt+Vue Drupal Integration",
   "license": "MIT",
