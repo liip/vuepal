@@ -192,11 +192,14 @@
  * the links replace it.
  */
 .vuepal-admin-toolbar.vp-is-collapsed {
-  /* Hidden, but still laid out, to measure whether it fits again. */
+  /*
+   * Hidden, but still laid out, to measure whether it fits again. Aligned to
+   * the end, it sticks out at the start, where the page can't scroll to.
+   */
   > .vuepal-admin-toolbar-bar {
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-end: 0;
     visibility: hidden;
   }
 }

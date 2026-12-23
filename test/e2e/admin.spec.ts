@@ -425,9 +425,29 @@ test.describe('admin toolbar on narrow screens', () => {
     await goto(page, '/de/ueber-uns')
     const collapsed = page.locator('.vuepal-admin-toolbar-collapsed')
     await collapsed.locator('[data-route-name="<front>"]').hover()
+    // toBeVisible() ignores clipping by overflow, toBeInViewport() does not.
     await expect(
       collapsed.getByRole('link', { name: 'Flush all caches', exact: true }),
-    ).toBeVisible()
+    ).toBeInViewport()
+  })
+
+  // The bar stays laid out while collapsed, and is wider than a phone. The
+  // playground puts the toolbar in a fixed wrapper, which hides the overflow,
+  // so the test puts it in the flow of the page, as in the README. The search
+  // page has no local tasks: their tabs don't wrap and widen the page too.
+  test('do not make the page scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 })
+    await goto(page, '/de/suche')
+    await page.addStyleTag({
+      content: '.playground-admin { position: static }',
+    })
+    await expect(page.getByRole('button', { name: 'Verwalten' })).toBeVisible()
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    )
+    expect(overflow).toBe(0)
   })
 })
 
